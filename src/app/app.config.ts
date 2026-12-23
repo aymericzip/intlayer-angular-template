@@ -1,10 +1,30 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import {
+  type ApplicationConfig,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import {
+  provideRouter,
+  RouteReuseStrategy,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { provideIntlayer } from 'angular-intlayer';
-
+import { provideIntlayerMarkdownComponents } from 'angular-intlayer/markdown';
 import { routes } from './app.routes';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { Callout } from './components/markdown/callout';
+import { ShowcaseRouteReuseStrategy } from './utils/showcaseRouteReuseStrategy';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideRouter(routes), provideClientHydration(withEventReplay()), provideIntlayer()]
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(
+      routes,
+      // `#locale` links scroll to their card
+      withInMemoryScrolling({ anchorScrolling: 'enabled' })
+    ),
+    // Keeps the page mounted when the locale switch goes from `/` to `/fr`
+    { provide: RouteReuseStrategy, useClass: ShowcaseRouteReuseStrategy },
+    provideIntlayer(),
+    // Components available to every Markdown node of the app (MDX)
+    provideIntlayerMarkdownComponents({ Callout }),
+  ],
 };
